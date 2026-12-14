@@ -1,6 +1,6 @@
 # Codex 实用技能集
 
-这是七个可以分别安装的自研 Codex Skill。当前仓库用于私下审阅，尚未对外发布或授予开源许可。
+这是七个可以分别安装的自研 Codex Skill。
 
 ## 安装和调用
 
@@ -36,3 +36,7 @@ fi
 脚本和示例请以各目录的 `SKILL.md` 为准。运行脚本的技能可能需要 Python 3；依赖本机文件、界面或多个 Agent 的功能，要看当前 Codex 环境是否开放对应能力。示例用公开或虚构数据，不要提交密码、密钥、真实课堂记录和邮件。软件鉴赏家只分析可见交互；Mac 管家只做读操作。
 
 [Codex 官方 Skills 使用说明](https://developers.openai.com/codex/skills)
+
+## 许可
+
+本仓库内的原创 Skills、使用说明和示例，按 MIT 许可证发布，详见 [LICENSE](LICENSE)。本许可不适用于聆刻（LectoLive）或本仓库以外的项目和材料。
