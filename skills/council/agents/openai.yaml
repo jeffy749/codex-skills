@@ -1,0 +1,4 @@
+interface:
+  display_name: "议会系统"
+  short_description: "让独立代理分别提案、交叉质询，按证据做决策并保留分歧"
+  default_prompt: "用 $council 召集三位独立评审讨论这两个方案，互相质询后给出结论。"

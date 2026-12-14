@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>软件鉴赏家 · 交互推演</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172624;--muted:#546560;--line:#d8dfd7;--green:#006256;--mint:#dff5e7;--paper:#f5f6ef;--orange:#b14215}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main{width:min(94%,1030px);margin:0 auto;padding:0 10px 24px}
+header,.row,.tools,footer,.step,.choice{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:74px;border-bottom:1px solid var(--line);font-size:16px;font-weight:650}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:32px;height:32px}
+.code{font:600 11px/1.5 Menlo,monospace;letter-spacing:1.6px}
+header small,footer span{font-size:12px;color:var(--muted);font-weight:400}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,35px);line-height:1.35;letter-spacing:-.03em;margin:28px 0 16px}
+h2{font-size:24px;line-height:1.4;margin:13px 0 9px}
+h3{font-size:16px}
+p{color:var(--muted)}
+.row{flex-wrap:wrap;margin-bottom:24px;gap:15px}
+.row p{font-size:14px}
+button{color:inherit;background:none;border:0;padding:0;cursor:pointer;font:inherit;touch-action:manipulation}
+button:focus-visible{outline:3px solid #e08b41;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+.switch{display:flex;background:#e4e9e1;padding:4px;gap:3px;border-radius:10px;flex-shrink:0}
+.switch button{font-size:14px;border-radius:7px;padding:6px 18px;font-weight:550;white-space:nowrap}
+.switch [aria-pressed=true]{color:white;background:var(--ink)}
+.grid{display:grid;grid-template-columns:1.52fr 1fr;gap:18px;align-items:start}
+section,aside{min-width:0;background:white;border-radius:15px;border:1px solid var(--line);padding:24px}
+.hero{background:#123d39;padding:25px;border-radius:12px;color:#fff}
+.hero .code{color:#b4d7c6}
+.hero p{font-size:14px;color:#e3f0e8}
+#win{background:#b4f1b3;color:var(--ink);font-size:12px;padding:2px 9px;border-radius:5px}
+.label{font-size:13px;color:var(--muted);font-weight:550;letter-spacing:.04em}
+#choices{display:grid;gap:11px;margin:12px 0 20px}
+.choice{padding:14px 16px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;align-items:flex-start;width:100%}
+.choice:hover{border-color:var(--green);background:#f7fcf8}
+.choice .txt{flex:1;min-width:0}
+.choice span{display:block}
+.choice .desc{font-size:13px;margin-top:3px;color:var(--muted)}
+.choice b{font-size:16px}
+.choice .arrow{font-size:20px;line-height:1.2;color:var(--green)}
+.tag{font-size:11px;line-height:22px;font-weight:600;background:#edf0eb;border-radius:5px;padding:0 8px;white-space:nowrap}
+.tag.idea{background:var(--mint);color:var(--green)}
+.tag.guess{color:var(--orange);background:#fff0df}
+.tools{border-top:1px solid var(--line);padding-top:16px;font-weight:550;color:var(--green);font-size:14px}
+#caption{margin-top:22px}
+aside .metric{margin:12px 0 18px}
+#short{font-weight:650;font-size:18px;color:var(--green);line-height:1.4}
+#info{font-size:13px;color:var(--muted);margin-top:7px}
+aside hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+#history{list-style:none;padding:0;margin:13px 0 0;max-height:290px;overflow:auto}
+#history li{display:flex;align-items:flex-start;gap:12px;position:relative;padding-bottom:15px}
+#history li:last-child{padding-bottom:0}
+#history li:not(:last-child):before{content:'';position:absolute;top:24px;bottom:0;left:12px;width:1px;background:var(--line)}
+.num{font:600 11px/24px Menlo,monospace;min-width:25px;border-radius:50%;text-align:center;background:#f0f3eb}
+#history li:last-child .num{background:#14433c;color:white}
+#history small{display:block;color:var(--muted);font-size:12px}
+#history b{font-weight:550;font-size:14px}
+.end{font-size:14px;background:#f5f6f1;padding:15px;border-radius:8px}
+footer{padding:20px 0 0;flex-wrap:wrap}
+@media(max-width:760px){.grid{grid-template-columns:1fr}main{width:100%;padding:0 14px 20px}header{height:56px}header .code{display:none}h1{margin-top:20px}section,aside{padding:14px}.hero{padding:17px}.row{margin-bottom:14px;gap:12px}.row p{order:2;font-size:13px}h2{font-size:21px}.choice{padding:12px;gap:8px}.choice b{font-size:15px}.switch{width:100%}.switch button{flex:1}.logo{gap:7px}footer{gap:6px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#163e39"/><path d="M10 10v16h16M10 17h12v-7" stroke="#dcf3d9" stroke-width="2" fill="none"/><circle cx="10" cy="10" r="3" fill="#f3f5e5"/><circle cx="22" cy="10" r="3" fill="#ff9867"/><circle cx="26" cy="26" r="3" fill="#b3f2a5"/></svg>软件鉴赏家 <span class="code">APP ANATOMY</span></div><small>离线交互推演</small></header>
+<h1 id="title"></h1>
+<div class="row"><p>点击动作，看看流程如何变化。切换模式会回到起点。</p><div class="switch" role="group" aria-label="推演范围"><button id="obs" aria-pressed="true">仅观察</button><button id="all" aria-pressed="false">含设想</button></div></div>
+<div class="grid">
+<section>
+<div class="hero" aria-live="polite"><div class="step"><span id="idx" class="code"></span><b id="win" hidden>达到目标</b></div><h2 id="state"></h2><p id="detail"></p></div>
+<div class="label" id="caption">可选动作</div><div id="choices"></div>
+<div class="tools"><button id="back">← 退一步</button><button id="reset">从头推演 ↻</button></div>
+</section>
+<aside>
+<h3>起点到目标</h3><div class="metric"><p id="short"></p><p id="info"></p></div>
+<hr><h3>推演记录</h3><ol id="history"></ol>
+</aside>
+</div>
+<noscript>请用浏览器打开并启用 JavaScript。</noscript>
+<footer><span>本页只模拟已记录的状态。「退一步」是回看推演，不是原软件的撤销功能。</span><span class="code">CHA STUDIO / TECH</span></footer>
+</main>
+<script type="application/json" id="data">__FLOW_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {model:m,report:r}=JSON.parse($('data').textContent);
+const el=(tag,txt,c)=>{const a=document.createElement(tag);a.textContent=txt;if(c)a.className=c;return a};
+let full=false,path=[];
+$('title').textContent=m.title;
+document.title=m.title+' · 交互推演';
+const number=i=>String(i).padStart(2,'0');
+function render(){
+ const id=path.length?path[path.length-1].to:m.start;
+ const state=m.states[id],win=m.goals.includes(id),analysis=full?r.full:r.observed;
+ $('obs').setAttribute('aria-pressed',String(!full));$('all').setAttribute('aria-pressed',String(full));
+ $('state').textContent=state.name;$('detail').textContent=state.detail;$('win').hidden=!win;
+ $('idx').textContent='STEP '+number(path.length)+'   /   '+(full?'含设想':'仅观察');
+ const moves=m.edges.filter(e=>e.from===id&&(full||e.kind==='观察'));
+ const box=$('choices');box.replaceChildren();
+ moves.forEach(e=>{
+   const b=el('button','','choice');
+   const label=el('span',e.kind,'tag'+(e.kind==='观察'?'':e.kind==='推断'?' guess':' idea'));
+   const main=el('span','','txt');main.append(el('b',e.action),el('span',e.evidence,'desc'));
+   b.append(label,main,el('span','→','arrow'));b.onclick=()=>{path.push(e);render()};box.append(b);
+ });
+ if(!moves.length)box.append(el('p',win?'目标已达成。可退一步比较另一条路。':'这条路径到此为止。可以回看上一步，或切换模式。','end'));
+ $('back').disabled=$('reset').disabled=!path.length;
+ const route=analysis.shortest_actions;
+ $('short').textContent=route===null?'暂无已知路径':route.length?'最短 '+route.length+' 步':'起点即目标';
+ $('info').textContent=route===null?(full?'现有记录和设想都未通向目标。':'当前记录没有通向目标的操作。切换到「含设想」，查看候选方案。'):(route.join(' → ')||'无需额外操作。');
+ const history=$('history');history.replaceChildren();
+ [null,...path].forEach((e,i)=>{
+   const li=el('li',''),label=el('div','');
+   label.append(el('b',m.states[e?e.to:m.start].name),el('small',e?e.kind+' · '+e.action:'推演起点'));
+   li.append(el('span',number(i),'num'),label);history.append(li);
+ });
+ history.scrollTop=history.scrollHeight;
+}
+function restart(mode){full=mode;path=[];render()}
+$('obs').onclick=()=>{if(full)restart(false)};$('all').onclick=()=>{if(!full)restart(true)};
+$('reset').onclick=()=>restart(full);$('back').onclick=()=>{path.pop();render()};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "审美之眼"
+  short_description: "把你的盲选和改稿理由整理成可撤回、有场景边界的审美偏好"
+  default_prompt: "用 $taste-eye 对比这两版，设计一轮只改变一个因素的盲选。"

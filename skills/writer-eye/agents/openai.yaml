@@ -1,0 +1,4 @@
+interface:
+  display_name: "编剧之眼"
+  short_description: "把一句想法写成有动作、转折和回收的故事，再交给导演分镜"
+  default_prompt: "用 $writer-eye 把末班电车上的一次错过写成 60 秒无对白短片剧本。"

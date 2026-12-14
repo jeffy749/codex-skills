@@ -1,0 +1,4 @@
+interface:
+  display_name: "软件鉴赏家"
+  short_description: "从用户可见的交互还原产品逻辑，设计有依据的独立实现方案"
+  default_prompt: "用 $app-anatomy 从这段录屏拆解关键交互，给出适合我项目的最小实现。"

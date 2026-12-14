@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目接管者"
+  short_description: "梳理陌生代码库的入口、依赖与运行环境，给出可验证的接手路线"
+  default_prompt: "用 $project-takeover 接手当前项目，先画架构和启动路线，暂不改代码。"

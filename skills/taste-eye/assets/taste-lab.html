@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>审美之眼 · 盲选室</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17201f;--muted:#606865;--line:#cfd1c9;--orange:#c6451b;--green:#006155;--paper:#f6f5ee}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #228778;outline-offset:3px}
+main{width:min(92%,830px,107vh);margin:auto;padding:0 6px}
+header,footer,.topline,.controls,.pass,.label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:65px;border-bottom:1px solid var(--line);font-size:15px}
+.brand{font-weight:750;display:flex;align-items:center;gap:10px}
+.brand svg{height:24px;width:36px}
+.small,small{font-size:12px;color:var(--muted)}
+.mono{font:600 11px/1.5 "SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:1.6px}
+h1{font-size:clamp(23px,3vw,32px);line-height:1.24;margin:0 0 7px;letter-spacing:-.04em}
+p{margin:0;color:var(--muted);font-size:14px}
+.topline{padding:clamp(15px,3vh,32px) 0}
+.progress{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#bars{display:flex;gap:4px;margin-top:8px}
+#bars i{height:3px;background:var(--line);width:23px}
+#bars .done{background:var(--green)}
+#bars .here{background:var(--orange)}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2.1vw,24px)}
+.card{display:block;position:relative;text-align:left;border-radius:4px;box-shadow:0 0 0 1px #0001;background:#fff;overflow:hidden}
+.card:hover{box-shadow:0 0 0 2px #8da49e}
+.poster{display:block;width:100%;height:auto}
+.photo{width:100%;height:min(51vh,550px);object-fit:contain;display:block;background:#e8e8e3}
+.label{padding:11px 15px;font-size:14px;font-weight:650;line-height:1.5}
+.card[aria-pressed=true]{box-shadow:0 0 0 3px var(--green)}
+.card[aria-pressed=true] .label{color:var(--green);background:#e5f1eb}
+.tick{display:grid;place-items:center;height:19px;width:19px;border-radius:100%;border:1px solid #b1b8b2;color:transparent;font-size:13px}
+.card[aria-pressed=true] .tick{background:var(--green);border-color:var(--green);color:white}
+.pass{gap:16px;margin-top:17px}
+input{background:#ffffff80;border:1px solid var(--line);padding:10px 12px;border-radius:5px;width:100%;min-width:0;font-size:14px}
+input::placeholder{color:#727873}
+.secondary,.primary{font-weight:550;white-space:nowrap;border-radius:5px;line-height:1.5;padding:10px 18px;font-size:14px;min-height:42px}
+.secondary{border:1px solid #bfc5bf}
+.secondary:not(:disabled):hover{background:#e9ebe3}
+.primary,.secondary[aria-pressed=true],.secondary[aria-pressed=true]:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.primary:not(:disabled):hover{background:var(--green)}
+.primary{min-width:132px}
+.controls{margin:18px 0 23px}
+.plain{font-size:14px;padding:8px 0}
+footer{padding:14px 0 20px;border-top:1px solid var(--line);flex-wrap:wrap;font-size:12px;color:var(--muted)}
+#summary{padding-top:37px}
+#results{margin:27px 0 20px;padding:0;list-style:none;border-top:1px solid var(--line)}
+#results li{display:flex;gap:12px;padding:19px 0;border-bottom:1px solid var(--line);align-items:baseline;overflow-wrap:anywhere}
+#results b{width:30%;font-size:15px}
+#results .r{flex:1}
+#results strong{color:var(--green);font-size:17px}
+#results small{display:block;margin-top:4px}
+#results .num{color:var(--orange)}
+#summary .actions{display:flex;flex-wrap:wrap;gap:12px;margin:17px 0 5px}
+#msg{min-height:24px;font-size:13px;color:var(--green)}
+#fallback{width:100%;font-size:13px;resize:vertical}
+[hidden]{display:none!important}
+@media(min-width:701px) and (max-height:840px){main{width:min(94%,93vh)}header{height:48px}.topline{padding:15px 0}.pass{margin-top:13px}.controls{margin:12px 0}.label{padding:8px 13px}footer{padding:8px 0}}
+@media(max-width:700px){main{width:94%;padding:0 3px}header{height:52px}header .mono{display:none}.label{font-size:13px;padding:9px 10px}.topline{align-items:flex-start;padding:21px 0 17px}.topline p{font-size:12px;max-width:16em}#bars i{width:12px}.pass{gap:8px;margin-top:16px}.secondary,.primary{padding:10px 13px}.pass input{font-size:13px;padding:10px 8px}footer{gap:4px}.controls{margin-top:14px}.photo{height:43vw}#results b{width:26%}.tick{height:17px;width:17px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 44 26" aria-hidden="true"><path d="M1 13 Q22 -10 43 13 Q22 36 1 13Z" stroke="currentColor" fill="none" stroke-width="2.4"/><circle cx="22" cy="13" r="8" fill="#d64f24"/><circle cx="22" cy="13" r="3" fill="currentColor"/></svg>审美之眼 <span class="mono">TASTE EYE</span></div>
+<span class="small">盲选室 &nbsp;/&nbsp; 本地离线</span>
+</header>
+<section id="test">
+<div class="topline">
+<div><h1>哪一张更打动你？</h1><p id="subtitle">每轮只改一处，选完揭晓。</p></div>
+<div class="progress"><div id="step" class="mono" aria-live="polite"></div><div id="bars"></div></div>
+</div>
+<div id="pair">
+<button type="button" class="card" id="a" aria-pressed="false"><span class="art"></span><span class="label">选 A <span class="tick" aria-hidden="true">✓</span></span></button>
+<button type="button" class="card" id="b" aria-pressed="false"><span class="art"></span><span class="label">选 B <span class="tick" aria-hidden="true">✓</span></span></button>
+</div>
+<div class="pass"><input id="reason" aria-label="选择理由，选填" placeholder="什么吸引了你？（选填）" maxlength="160" autocomplete="off"><button type="button" class="secondary" id="skip" aria-pressed="false">没偏好</button></div>
+<div class="controls"><button type="button" class="plain" id="prev">← 上一轮</button><button type="button" class="primary" id="next" disabled>下一轮 →</button></div>
+</section>
+<section id="summary" hidden>
+<h1>你的选择</h1><p id="lead"></p>
+<ol id="results"></ol>
+<p>可以把结果发给 Codex 讨论。想留下记录时，再说「用审美之眼记住这轮选择」。</p>
+<div class="actions"><button type="button" id="copy" class="primary">复制结果</button><button type="button" id="save" class="secondary">导出 JSON</button></div>
+<div id="msg" role="status"></div><textarea id="fallback" hidden rows="7" readonly aria-label="结果文本"></textarea>
+<div class="controls"><button id="review" type="button" class="plain">← 返回修改</button><button id="again" type="button" class="plain">重新盲选 ↻</button></div>
+</section>
+<noscript>请用浏览器打开并启用 JavaScript。</noscript>
+<footer><span id="privacy">选择只保留在本页，刷新后清空。</span><span class="mono">CHA STUDIO &nbsp; / &nbsp; 01</span></footer>
+</main>
+<script id="rounds" type="application/json">
+[
+{"scope":"电影海报","case":"夜行·校准01","axis":"强调色","values":["朱橙","青绿"],"styles":[{"moon":"#ff552e"},{"moon":"#56dac0"}]},
+{"scope":"电影海报","case":"夜行·校准01","axis":"标题字形","values":["粗黑体","宋体"],"styles":[{"serif":false},{"serif":true}]},
+{"scope":"电影海报","case":"夜行·校准01","axis":"月亮占比","values":["小月亮","巨幅月亮"],"styles":[{"radius":56},{"radius":132}]},
+{"scope":"电影海报","case":"夜行·校准01","axis":"背景细节","values":["带星点","纯净夜空"],"styles":[{"stars":true},{"stars":false}]}
+]
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const rounds=JSON.parse($('rounds').textContent);
+const cards=[$('a'),$('b')], n=rounds.length, two=i=>String(i).padStart(2,'0');
+let idx,choices,order,notes,report;
+function poster(style){
+ const {moon='#ff552e',serif=false,radius=109,stars=false}=style;
+ const sky='#131e39',ink='#080f21',cream='#f8efd4';
+ let city='',train='',sparks='';
+ for(let i=0;i<38;i++){
+   const h=12+((i*73+11)%79),x=i*13-9;
+   city+='<rect x="'+x+'" y="'+(434-h)+'" width="17" height="'+h+'"/>';
+   if(i%3===0)city+='<rect fill="'+cream+'" x="'+(x+3)+'" y="'+(441-h)+'" width="6" height="3"/>';
+ }
+ for(let i=0;i<4;i++){
+   let x=82+125*i;
+   train+='<rect x="'+x+'" y="292" width="122" height="32" fill="'+cream+'" rx="4"/><rect x="'+x+'" y="315" width="122" height="4" fill="'+moon+'"/>';
+   for(let j=0;j<8;j++)train+='<rect x="'+(x+5+14*j)+'" y="298" width="11" height="'+(j%3===1?16:11)+'" rx="1" fill="'+ink+'"/>';
+ }
+ if(stars)for(let i=0;i<165;i++){
+   const x=(i*173+11)%480,y=(i*257+87)%363;
+   if(y<90||(x<216&&y<202)||Math.hypot(x-321,y-243)<radius)continue;
+   sparks+='<circle cx="'+x+'" cy="'+y+'" r="'+(i%4?1.18:2.1)+'"/>';
+ }
+ const family=serif?'Songti SC, STSong, SimSun, serif':'PingFang SC, Microsoft YaHei, sans-serif';
+ return `<svg class="poster" viewBox="0 0 480 530" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <rect width="480" height="530" fill="${sky}"/>
+ <g fill="${cream}" font-family="Helvetica Neue,Arial,sans-serif">
+ <text x="32" y="41" font-size="13" font-weight="700" letter-spacing="2.2">NIGHT LINE</text>
+ <text x="448" y="41" font-size="13" letter-spacing="1.7" text-anchor="end">FILM &nbsp; / &nbsp; 06</text>
+ <path d="M32 58H448" stroke="${cream}" stroke-width="1.2"/>
+ <text x="26" y="158" font-family="${family}" font-size="92" font-weight="${serif?500:900}" letter-spacing="-3">夜行</text>
+ <text x="35" y="188" font-size="11.5" letter-spacing="3.3">LAST TRAIN HOME</text>
+ ${sparks}
+ <circle cx="321" cy="243" r="${radius}" fill="${moon}"/>
+ <path d="M0 371L44 340L63 341L110 308L141 329L204 364L282 387L368 360L480 322V468H0Z" fill="#253357"/>
+ <g fill="${ink}">${city}</g>
+ <g transform="rotate(-8,240,330)">
+ <path d="M-50 264H530 M-50 276H530" stroke="${ink}" stroke-width="2"/>
+ <path d="M14 262V337M210 262V337M426 262V337" stroke="${ink}" stroke-width="5"/>
+ <path d="M-20 305L66 309V315L-20 329Z" fill="${cream}" opacity=".28"/>
+ <path fill="${cream}" d="M85 292 Q74 292 69 302 L62 317Q60 324 70 324H93V292Z"/>
+ <path fill="${ink}" d="M78 297H85V307H70Z"/>
+ ${train}
+ <path d="M-60 331H550M-60 342H550" stroke="${ink}" stroke-width="11"/>
+ <path d="M42 344V482M169 344V482M295 344V482M428 344V482" stroke="${ink}" stroke-width="14"/>
+ </g>
+ <rect x="0" y="422" width="480" height="108" fill="${ink}"/>
+ <text x="32" y="486" font-size="48" font-weight="500" letter-spacing="-1">23:17</text>
+ <path d="M189 469H297M281 457L297 469L281 481" stroke="${moon}" stroke-width="3" fill="none"/>
+ <text x="448" y="466" text-anchor="end" font-size="18" letter-spacing="4">终点站</text>
+ <text x="448" y="487" text-anchor="end" font-size="10" letter-spacing="1.8">END OF LINE</text>
+ </g></svg>`;
+}
+function select(v){
+ if(cards.some(c=>c.disabled))return;
+ choices[idx]=v;
+ [...cards,$('skip')].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===v)));
+ $('next').disabled=v===null;
+}
+function render(){
+ $('test').hidden=false;$('summary').hidden=true;
+ $('step').textContent=two(idx+1)+' / '+two(n);
+ $('bars').replaceChildren(...rounds.map((_,j)=>{const b=document.createElement('i');b.className=j===idx?'here':j<idx?'done':'';return b}));
+ const row=rounds[idx];
+ $('reason').value=notes[idx];$('prev').disabled=idx===0;
+ $('next').textContent=idx===n-1?'揭晓结果 →':'下一轮 →';
+ $('subtitle').textContent=row.images?'凭第一眼选，选完再看差别。':'每轮只改一处，选完揭晓。';
+ cards.forEach((card,j)=>{
+   const art=card.querySelector('.art'),k=order[idx][j];card.disabled=false;
+   if(row.images){
+     const im=new Image();im.className='photo';im.alt='方案 '+(j?'B':'A');
+     im.onerror=()=>{if(!im.isConnected)return;cards.forEach(c=>c.disabled=true);$('next').disabled=true;$('subtitle').textContent='图片读取失败，请检查原文件后重新生成。'};
+     im.src=row.images[k];art.replaceChildren(im);
+   }else art.innerHTML=poster(row.styles[k]);
+ });
+ select(choices[idx]);
+}
+function start(){
+ idx=0;choices=Array(n).fill(null);notes=Array(n).fill('');order=rounds.map(()=>Math.random()<0.5?[0,1]:[1,0]);
+ $('results').replaceChildren();report='';$('fallback').value='';render();
+}
+function el(tag,txt){let e=document.createElement(tag);e.textContent=txt;return e}
+function finish(){
+ $('test').hidden=true;$('summary').hidden=false;
+ $('msg').textContent='';$('fallback').hidden=true;
+ const answers=[];
+ $('results').replaceChildren(...rounds.map((row,i)=>{
+  const item=document.createElement('li'), num=el('span',two(i+1));num.className='mono num';
+  const response=document.createElement('div');response.className='r';
+  const v=choices[i],labels=order[i].map(j=>row.values[j]),reason=notes[i].trim();
+  if(v!==2)answers.push({scope:row.scope,axis:row.axis,case:row.case,value:labels[v],reason});
+  response.append(el('strong',v===2?'无偏好':labels[v]),el('small','A · '+labels[0]+'　 B · '+labels[1]));
+  if(reason) response.append(el('p',reason));
+  item.append(num,el('b',row.axis),response);return item;
+ }));
+ $('lead').textContent='本轮选了 '+answers.length+' 项，跳过 '+(n-answers.length)+' 项。单次选择只作线索，不代表长期偏好。';
+ report=JSON.stringify({format:'taste-eye/1',choices:answers},null,2);
+ $('copy').disabled=$('save').disabled=!answers.length;
+}
+cards.forEach((card,i)=>card.onclick=()=>select(i));
+$('skip').onclick=()=>select(2);
+$('reason').oninput=e=>notes[idx]=e.target.value;
+$('prev').onclick=()=>{if(idx>0){idx--;render()}};
+$('next').onclick=()=>{if(choices[idx]===null)return;if(idx+1<n){idx++;render()}else finish();window.scrollTo(0,0)};
+$('review').onclick=render;$('again').onclick=start;
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(report);$('msg').textContent='已复制选择。'}
+ catch{const box=$('fallback');box.hidden=false;box.value=report;box.select();$('msg').textContent='请手动复制下方已选中的文本。'}
+};
+$('save').onclick=()=>{
+ const link=document.createElement('a'),url=URL.createObjectURL(new Blob([report],{type:'application/json'}));
+ link.href=url;link.download='taste-choices.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+start();
+</script>
+</body>
+</html>

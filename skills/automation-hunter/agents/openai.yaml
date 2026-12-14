@@ -1,0 +1,4 @@
+interface:
+  display_name: "自动化猎人"
+  short_description: "从操作记录找出重复劳动，估算可节省时间并选择适合的自动化方式"
+  default_prompt: "用 $automation-hunter 分析我贴出的操作记录，先挑一项值得试做的自动化。"

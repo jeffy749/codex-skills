@@ -1,0 +1,24 @@
+{
+  "title":"盲选室：误触重开后，能找回上一轮吗？",
+  "start":"fresh",
+  "goals":["old","old_with_draft"],
+  "states":{
+    "fresh":{"name":"新一轮，还没选择","detail":"刚从上一轮结果页点了「重新盲选」。现在是空白选择，左右顺序重新随机。试着找回刚才写的理由。"},
+    "draft":{"name":"新一轮，已做选择","detail":"现在才发现点错了。新选择和填写的内容也有价值，最好能在两轮之间来回核对。"},
+    "old":{"name":"找回上一轮","detail":"恢复原排位、选择和理由。现在仍可回到已经排好顺序的新一轮。"},
+    "old_with_draft":{"name":"找回上一轮，新草稿还在","detail":"上轮完整结果和新轮草稿暂存在本页内存中。切回新轮时保留新输入，不重新随机。"},
+    "committed":{"name":"新结果已揭晓","detail":"本次任务到此为止。设想版也只允许在新结果揭晓前找回上轮，本轮揭晓后释放旧快照。"},
+    "clear":{"name":"交给下一位","detail":"重置当前页两轮内容和暂存快照。这项设计不影响此前手动下载的文件或复制到剪贴板的内容。"}
+  },
+  "edges":[
+    {"from":"fresh","action":"做出新选择","to":"draft","kind":"观察","evidence":"单轮盲选页 select()：选中选项后，揭晓按钮变为可用。"},
+    {"from":"fresh","action":"恢复上一轮","to":"old","kind":"提案","evidence":"个人使用时仅在内存暂存一轮，重新开始不增加确认步骤。"},
+    {"from":"fresh","action":"清空并换人","to":"clear","kind":"提案","evidence":"共用设备的交接入口与个人重开分开，避免下一位看到旧理由。"},
+    {"from":"draft","action":"改选另一项","to":"draft","kind":"观察","evidence":"单轮盲选页 select()：新选项替换旧选项，仍停在选择页。"},
+    {"from":"draft","action":"揭晓新结果","to":"committed","kind":"观察","evidence":"单轮盲选页 next → finish()：从已有选择进入结果页。"},
+    {"from":"draft","action":"切回上一轮","to":"old_with_draft","kind":"提案","evidence":"议会质询指出，用户可能选完才发现误触。把恢复期限延至揭晓前。"},
+    {"from":"draft","action":"清空并换人","to":"clear","kind":"提案","evidence":"交接设备时连同新草稿一起清空。"},
+    {"from":"old","action":"回到新一轮","to":"fresh","kind":"提案","evidence":"复用新轮的随机顺序，不重复洗牌。"},
+    {"from":"old_with_draft","action":"继续新草稿","to":"draft","kind":"提案","evidence":"新旧两轮各自保存选择和理由，切回时不覆盖。"}
+  ]
+}

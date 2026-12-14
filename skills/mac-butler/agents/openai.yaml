@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mac 管家"
+  short_description: "只读盘点指定目录的空间、重复文件、应用和开发环境占用"
+  default_prompt: "用 $mac-butler 只读分析我指定的目录，找出空间大户和重复文件。"
