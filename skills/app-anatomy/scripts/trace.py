@@ -5,6 +5,9 @@ from collections import defaultdict, deque
 import json
 from pathlib import Path
 import re
+import sys
+
+MAX_BYTES = 512 * 1024
 
 
 def obj(pairs):
@@ -29,11 +32,15 @@ def text(value, limit):
 
 
 def load(file):
-    if file.is_symlink() or not file.is_file():
-        raise ValueError("请指定本地普通 JSON 文件")
-    with file.open("rb") as f:
-        data = f.read(524289)
-    if len(data) > 524288:
+    if file == "-":
+        data = sys.stdin.buffer.read(MAX_BYTES + 1)
+    else:
+        file = Path(file)
+        if file.is_symlink() or not file.is_file():
+            raise ValueError("请指定本地普通 JSON 文件")
+        with file.open("rb") as f:
+            data = f.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
         raise ValueError("模型超过 512 KiB，请只选一条流程")
     m = json.loads(data.decode("utf-8-sig"), object_pairs_hook=obj)
     fields(m, "title states edges start goals")
@@ -98,7 +105,7 @@ def check(m, edges):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model", type=Path)
+    parser.add_argument("model", help="UTF-8 JSON 文件，或用 - 从标准输入读取")
     parser.add_argument("--html", type=Path, help="生成新的离线推演页")
     args = parser.parse_args()
     try:

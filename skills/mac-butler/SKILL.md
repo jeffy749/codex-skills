@@ -1,6 +1,6 @@
 ---
 name: mac-butler
-description: Mac 管家。用户想只读盘点 Mac 磁盘、定位指定目录的空间大户、核对重复文件，或分析应用包和开发环境占用时使用。只分析磁盘和文件，不接手代码库、监控行为或自动清理。
+description: Mac 管家。只读查询磁盘余量、指定目录的大文件、重复项、应用包和开发环境占用。接手代码库、监控行为或清理文件时不触发。
 ---
 
 # Mac 管家
@@ -9,11 +9,11 @@ description: Mac 管家。用户想只读盘点 Mac 磁盘、定位指定目录�
 
 ## 盘点与查重
 
-S 是本 Skill 的绝对目录，DIR 是选定的本地目录。使用 Python 3.9+ 标准库的[只读脚本](scripts/inventory.py)。先看元数据，用户明确要查重时才读候选文件内容。
+在 macOS 本地环境，S 是当前加载的 `SKILL.md` 所在绝对目录，DIR 是用户指定的本地目录。使用 Python 3.9+ 标准库的[只读脚本](scripts/inventory.py)。先看元数据，用户明确要查重时才读候选文件内容。若只有远端环境、无法访问目标卷或缺少工具，说明缺口，改用用户提供的结果，别拿远端磁盘冒充本机。
 
 ```sh
-python3 -I "$S/scripts/inventory.py" "$DIR"
-python3 -I "$S/scripts/inventory.py" "$DIR" --duplicates --min-bytes 1048576 --hash-mib 1024
+python3 -I -B -X utf8 "$S/scripts/inventory.py" -- "$DIR"
+python3 -I -B -X utf8 "$S/scripts/inventory.py" --duplicates --min-bytes 1048576 --hash-mib 1024 -- "$DIR"
 ```
 
 - 每次只查一个目录。按设备和文件编号拒绝主目录及其所有上级目录作为扫描目标；遍历遇到这些目录也跳过。拒绝带 `..` 或目录链含符号链接的路径，跳过其他卷、特殊文件、已知云盘目录及可识别的未下载占位项。

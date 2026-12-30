@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "codex-skills",
+  "version": "1.0.0",
+  "description": "七个中文 Codex 技能：产品分析、自动化评估、独立评审、磁盘盘点、项目接手、审美校准和剧本创作。",
+  "author": {"name": "jeffy749"},
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Codex 实用技能集",
+        "shortDescription": "七个中文技能，帮你接手项目、分析交互、做决策和写短片。",
+        "longDescription": "可逐个使用，也可整包安装。五个可选辅助脚本使用 Python 3.9+ 标准库。没有后台任务、外部服务或自动清理。",
+        "developerName": "jeffy749",
+        "category": "Productivity",
+        "defaultPrompt": [
+          "用 $codex-skills:project-takeover 只读梳理本项目的入口和启动方式。",
+          "用 $codex-skills:app-anatomy 对照我提供的录屏，找出最难恢复的操作。",
+          "用 $codex-skills:writer-eye 把末班车上的一次错过写成 60 秒无对白短片。"
+        ]
+      }
+    }
+  }
+}

@@ -43,6 +43,25 @@ FRAMEWORKS = set("next nuxt react vue svelte express fastify @nestjs/core vite w
                  "jest @playwright/test vitest electron react-native @angular/core".split())
 MAX_JSON = 256 * 1024
 MAX_PER_SECTION = 60
+CODEX_MARKERS = re.compile(
+    r"(?:^|/)(?:AGENTS(?:\.override)?\.md|SKILL\.md|agents/openai\.yaml|plugin\.json|"
+    r"\.agents/plugins/marketplace\.json|\.codex/config\.toml|\.?mcp\.json|\.app\.json|hooks/hooks\.json)$"
+)
+CODEX_HIDDEN = re.compile(r"(?:^|/)\.(?:agents|codex|codex-plugin)(?=/|$)")
+
+
+def allowed_path(path, name):
+    """Only descend into known marker paths inside hidden Codex directories."""
+    match = CODEX_HIDDEN.search(path)
+    if match:
+        rel = path[match.start():].lstrip("/")
+        if rel in {".agents", ".agents/plugins", ".agents/plugins/marketplace.json",
+                   ".codex", ".codex/config.toml", ".codex-plugin", ".codex-plugin/plugin.json"}:
+            return True
+        return bool(re.fullmatch(
+            r"\.(?:agents|codex)/skills(?:/[^./][^/]*(?:/(?:SKILL\.md|agents(?:/openai\.yaml)?))?)?", rel
+        ))
+    return not name.startswith(".") or name in KIND or name in {".github", ".mcp.json", ".app.json"}
 
 
 def protected_dirs():
@@ -140,13 +159,13 @@ def inventory(root, max_depth, limit):
                 names.append(ent.name)
         subdirs = []
         for name in sorted(names):
-            if name.startswith(".") and name != ".github" and name not in KIND:
+            path = prefix + name
+            if not allowed_path(path, name):
                 skipped["hidden"] += 1
                 continue
             if name.casefold() in SKIP:
                 skipped["excluded"] += 1
                 continue
-            path = prefix + name
             try:
                 info = os.stat(name, dir_fd=fd, follow_symlinks=False)
             except OSError:
@@ -176,6 +195,8 @@ def inventory(root, max_depth, limit):
             if not stat.S_ISREG(info.st_mode):
                 skipped["special"] += 1
                 continue
+            if CODEX_MARKERS.search(path):
+                add("codex", path)
             stack = MANIFEST.get(name)
             if name.endswith((".csproj", ".fsproj", ".sln")):
                 stack = ".NET"
@@ -233,6 +254,8 @@ def main():
         parser.error("--depth: 0–20; --limit: 1–100000")
     try:
         root = args.project.expanduser()
+        if ".." in root.parts:
+            parser.error("项目路径不能包含 ..，请指定目标目录的真实路径")
         result = inventory(root, args.depth, args.limit)
     except (OSError, RuntimeError) as err:
         parser.error("请指定可访问的真实项目目录，避开链接、主目录及其上级：" + type(err).__name__)
