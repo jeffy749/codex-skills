@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import pwd
 import stat
 import re
 import unicodedata
@@ -40,9 +41,21 @@ EXPORTS = ("takeout", "googletakeout", "chatgptexport", "chatgptdata", "userdata
 
 
 def home_boundaries():
-    # Path aliases and case-insensitive spelling must compare by device and inode.
-    home = Path.home().resolve(strict=True)
-    return tuple(p.stat() for p in (home, *home.parents))
+    # An isolated Codex session may set HOME to a temporary directory.
+    homes = {Path.home().absolute()}
+    try:
+        homes.add(Path(pwd.getpwuid(os.getuid()).pw_dir).absolute())
+    except KeyError:
+        pass
+    guards = []
+    for home in homes:
+        for anchor in {home, home.resolve()}:
+            for path in (anchor, *anchor.parents):
+                try:
+                    guards.append(path.stat())
+                except FileNotFoundError:
+                    continue
+    return tuple(guards)
 
 
 def protected(info, guards):

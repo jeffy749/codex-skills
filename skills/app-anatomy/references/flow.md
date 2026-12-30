@@ -1,12 +1,13 @@
 # 状态推演
 
-用一个具体任务建模即可。S 为当前 Skill 的绝对路径。脚本只用 Python 3.9+ 标准库，仅读取一份指定的本地 JSON；不加 --html 时仅输出检查结果，加上后另写一个新文件，不覆盖旧稿。
+用一个具体任务建模即可。S 是当前加载的 `SKILL.md` 所在绝对目录，独立安装和插件内都从这里定位资源。脚本只用 Python 3.9+ 标准库。默认只输出 JSON 检查结果；加 `--html` 才写新文件，不覆盖旧稿。
 
 ```sh
-python3 -I "$S/scripts/trace.py" "$S/assets/example.json" --html "交互推演.html"
+python3 -I -B -X utf8 "$S/scripts/trace.py" -- "$S/assets/example.json"
+python3 -I -B -X utf8 "$S/scripts/trace.py" --html "交互推演.html" -- "$S/assets/example.json"
 ```
 
-参考[单轮盲选示例](../assets/example.json)另建一份模型：
+参考[单轮盲选示例](../assets/example.json)另建一份模型。输入可为本地 JSON 路径，或用 `-` 从标准输入接收 UTF-8 JSON（至多 512 KiB）。传入数据而非拼接用户文本成命令。示例在「仅观察」下没有已知路径；「含设想」的最短路径是一步「恢复上一轮」。
 
 - `title` 为任务标题；`start` 为起点 ID；`goals` 为完成目标的状态 ID 列表，多个目标表示任选一个。
 - `states` 是 ID 到中文说明的映射，每项有 `name` 和 `detail`。同一画面中按钮启用与禁用、已保存与未保存可能是不同状态。避免把不同历史揉在一起，例如返回后可能有选项、也可能为空。

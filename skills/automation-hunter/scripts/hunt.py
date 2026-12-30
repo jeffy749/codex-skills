@@ -2,13 +2,16 @@
 """Read one UTF-8 task log and estimate net minutes for each repeated task."""
 import argparse
 import csv
+import io
 import json
 import math
 import re
+import sys
 from fractions import Fraction
 from pathlib import Path
 
 FIELDS = ["任务", "次数", "手动分钟", "剩余分钟", "搭建分钟", "每周维护分钟"]
+MAX_BYTES = 2 * 1024**2
 
 
 def positive(value):
@@ -26,10 +29,18 @@ def parse_minutes(value, field):
 
 
 def load(path):
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > 2 * 1024**2:
+    if path == "-":
+        data = sys.stdin.buffer.read(MAX_BYTES + 1)
+    else:
+        path = Path(path)
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("请指定普通 CSV 文件")
+        with path.open("rb") as src:
+            data = src.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
         raise ValueError("请指定不超过 2 MiB 的普通 CSV 文件")
     records = {}
-    with path.open(encoding="utf-8-sig", newline="") as src:
+    with io.StringIO(data.decode("utf-8-sig"), newline="") as src:
         reader = csv.reader(src, strict=True)
         if next(reader, None) != FIELDS:
             raise ValueError("表头应为：" + ",".join(FIELDS))
@@ -90,7 +101,7 @@ def estimate(records, days, weeks):
 
 def main():
     parser = argparse.ArgumentParser(description="按同名任务汇总，估算扣除复核、维护和搭建时间后的净节省。")
-    parser.add_argument("file", type=Path, help="UTF-8 CSV")
+    parser.add_argument("file", help="UTF-8 CSV 文件，或用 - 从标准输入读取")
     parser.add_argument("--days", type=positive, required=True, help="观察的完整自然日数，含未发生任务的日期")
     parser.add_argument("--weeks", type=positive, default=4, help="预测的周数（默认 4）")
     args = parser.parse_args()

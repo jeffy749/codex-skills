@@ -1,0 +1,12 @@
+{
+  "name": "jeffy749-local",
+  "interface": {"displayName": "jeffy749 的技能集"},
+  "plugins": [
+    {
+      "name": "codex-skills",
+      "source": {"source": "local", "path": "./"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    }
+  ]
+}

@@ -36,11 +36,17 @@ def validate(record):
     return tuple(clean(record[k], k) for k in KEYS)
 
 
+def local_file(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("请指定本地普通文件，不使用符号链接")
+    return path
+
+
 def read_data(path):
     if path == "-":
         raw = sys.stdin.read(100001)
     else:
-        with Path(path).open(encoding="utf-8-sig") as src:
+        with local_file(Path(path)).open(encoding="utf-8-sig") as src:
             raw = src.read(100001)
     if len(raw) > 100000:
         raise ValueError("导入内容过长")
@@ -128,7 +134,7 @@ def query(args):
 
 
 def pack_image(path):
-    with Path(path).open("rb") as src:
+    with local_file(Path(path)).open("rb") as src:
         data = src.read(12*1024*1024+1)
     if len(data) > 12*1024*1024:
         raise ValueError("单张图片限 12 MiB")
